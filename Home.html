@@ -14,7 +14,16 @@
     <link rel="icon" type="image/svg+xml" href="Images/Applogo.svg">
     </head>
 <body>
-
+    <div id="pwaInstallBanner" class="install-banner" hidden>
+    <div class="install-banner-text">
+        <strong>Install RAVENFORGE</strong>
+        <span>Add it to your device for quick standalone access.</span>
+    </div>
+    <div class="install-banner-actions">
+        <button type="button" id="pwaInstallBtn" class="btn-install">Install</button>
+        <button type="button" id="pwaDismissBtn" class="btn-dismiss" aria-label="Dismiss">&times;</button>
+    </div>
+    </div>
     <!-- Navigation Bar (Copy this to all your other HTML pages) -->
     <header class="navbar">
         <div class="logo">
