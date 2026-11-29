@@ -14,6 +14,55 @@
     <link rel="icon" type="image/svg+xml" href="Images/Applogo.svg">
     </head>
 <body>
+    <script>
+(function () {
+    const banner = document.getElementById("pwaInstallBanner");
+    const installBtn = document.getElementById("pwaInstallBtn");
+    const dismissBtn = document.getElementById("pwaDismissBtn");
+    if (!banner || !installBtn || !dismissBtn) return;
+
+    const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+    const alreadyInstalled = localStorage.getItem("ravenforge_installed") === "true";
+
+    if (isStandalone || alreadyInstalled) {
+        banner.hidden = true;
+        return;
+    }
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        banner.hidden = false;
+    });
+
+    installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (outcome === "accepted") {
+            localStorage.setItem("ravenforge_installed", "true");
+            banner.hidden = true;
+        }
+    });
+
+    window.addEventListener("appinstalled", () => {
+        localStorage.setItem("ravenforge_installed", "true");
+        deferredPrompt = null;
+        banner.hidden = true;
+    });
+
+    dismissBtn.addEventListener("click", () => {
+        banner.hidden = true;
+    });
+})();
+</script>
+    
     <div id="pwaInstallBanner" class="install-banner" hidden>
     <div class="install-banner-text">
         <strong>Install RAVENFORGE</strong>
