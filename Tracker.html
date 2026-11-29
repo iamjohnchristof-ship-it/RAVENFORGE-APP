@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Tracker &amp; Gym Attendance | Chris Soriano</title>
+    <link rel="stylesheet" href="TrackerCs.css">
+    <link rel="stylesheet" href="WebsiteCs.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d0d0d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="Images/Applogo.svg">
+    <style>
+        /* === Tracker Page Specific Styles === */
+        .tracker-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .panel {
+            background-color: var(--bg-dark-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 1.8rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-gray);
+            padding-bottom: 0.8rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .panel-header h2 {
+            color: var(--gold);
+            font-size: 1.35rem;
+        }
+
+        /* === Daily Tasks === */
+        .task-input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .task-input-group input {
+            flex: 1;
+            min-width: 0;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-black);
+            border: 1px solid var(--border-gray);
+            border-radius: 4px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .task-input-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-black);
+            border: 1px solid var(--border-gray);
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            transition: 0.2s ease;
+        }
+
+        .task-item.completed span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
+        }
+
+        .task-left input[type="checkbox"] {
+            accent-color: var(--gold);
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.15rem;
+            padding: 0 0.4rem;
+            flex-shrink: 0;
+        }
+
+        .delete-btn:hover {
+            color: #e74c3c;
+        }
+
+        .task-actions {
+            margin-top: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .reset-checks-btn {
+            background: none;
+            border: 1px solid var(--border-gray);
+            color: var(--text-muted);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s ease;
+        }
+
+        .reset-checks-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* === Gym Attendance Calendar (2026 - 2030, Slightly Compact) === */
+        .calendar-panel {
+            max-width: 520px;
+            width: 100%;
+            justify-self: center;
+        }
+
+        .calendar-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        select {
+            background-color: var(--bg-black);
+            color: var(--text-light);
+            border: 1px solid var(--border-gray);
+            padding: 0.45rem 0.7rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 1rem;
+            background-color: var(--bg-black);
+            padding: 0.65rem 0.9rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-gray);
+            margin-bottom: 0.9rem;
+            font-size: 0.82rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-bar span strong {
+            color: var(--gold);
+            font-size: 0.98rem;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 0.4rem;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.3rem;
+        }
+
+        .day-cell {
+            height: 38px;
+            background-color: var(--bg-black);
+            border: 1px solid var(--border-gray);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.82rem;
+            user-select: none;
+            transition: 0.2s ease;
+            position: relative;
+        }
+
+        .day-cell:hover:not(.empty) {
+            border-color: var(--gold);
+        }
+
+        .day-cell.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .day-cell.attended {
+            background-color: var(--gold);
+            color: var(--bg-black);
+            font-weight: 700;
+            border-color: var(--gold);
+        }
+
+        .day-cell.today {
+            box-shadow: inset 0 0 0 2px var(--gold);
+        }
+
+        .day-cell.attended.today {
+            box-shadow: inset 0 0 0 2px var(--bg-black);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .legend-items {
+            display: flex;
+            gap: 0.9rem;
+            align-items: center;
+        }
+
+        .legend-box {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        /* === Max Lift & Max Reps Tracker === */
+        .pr-panel {
+            margin-top: 2rem;
+        }
+
+        .count-pill {
+            background-color: var(--bg-black);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        .pr-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .pr-inputs {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr;
+            gap: 0.9rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .form-group label {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            background-color: var(--bg-black);
+            border: 1px solid var(--border-gray);
+            border-radius: 4px;
+            color: var(--text-light);
+            font-size: 0.92rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .pr-submit {
+            align-self: flex-start;
+        }
+
+        .trophy-banner {
+            margin-top: 1.2rem;
+            padding: 1rem 1.15rem;
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(13, 13, 13, 0.95));
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+        }
+
+        .trophy-tag {
+            display: inline-block;
+            background-color: var(--gold);
+            color: var(--bg-black);
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            padding: 0.18rem 0.55rem;
+            border-radius: 3px;
+            margin-bottom: 0.4rem;
+        }
+
+        .trophy-banner h3 {
+            color: var(--gold);
+            font-size: 1.08rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .trophy-banner p {
+            font-size: 0.88rem;
+            color: var(--text-light);
+        }
+
+        .pr-grid {
+            margin-top: 1.4rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 1rem;
+        }
+
+        .pr-card {
+            background-color: var(--bg-black);
+            border: 1px solid var(--border-gray);
+            border-top: 2px solid var(--gold);
+            border-radius: 6px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .pr-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .pr-card-top h3 {
+            color: var(--gold);
+            font-size: 1.02rem;
+        }
+
+        .pr-level {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .pr-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+
+        .pr-stat-box {
+            background-color: var(--bg-dark-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: 4px;
+            padding: 0.55rem 0.65rem;
+            text-align: center;
+        }
+
+        .pr-stat-box small {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .pr-stat-box strong {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .pr-meta {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .pr-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border: 1px dashed var(--border-gray);
+            border-radius: 6px;
+            color: var(--text-muted);
+        }
+
+        .pr-empty p {
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        @media (max-width: 860px) {
+            .tracker-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+
+            .calendar-panel {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .panel {
+                padding: 1.1rem;
+            }
+
+            .day-cell {
+                height: 33px;
+                font-size: 0.75rem;
+            }
+
+            .pr-panel {
+                margin-top: 1.25rem;
+            }
+
+            .pr-inputs {
+                grid-template-columns: 1fr;
+                gap: 0.65rem;
+            }
+
+            .pr-submit {
+                width: 100%;
+            }
+
+            .pr-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="logo">
+            <img src="Images/Applogo.svg" alt="RAVENFORGE" class="brand-logo">
+            <span>RAVEN<span>FORGE</span></span>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="Home.html">Home</a></li>
+                <li><a href="Tracker.html" class="active">Tracker</a></li>
+                <li><a href="Achievements.html">Achievements</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1 class="section-title">Daily Discipline &amp; Gym Log</h1>
+
+        <div class="tracker-grid">
+            <!-- LEFT: Everyday Task Tracker -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Everyday Tasks</h2>
+                    <span id="todayDateLabel" style="font-size: 0.85rem; color: var(--text-muted);"></span>
+                </div>
+
+                <form id="taskForm" class="task-input-group">
+                    <input type="text" id="taskInput" placeholder="Add a daily task..." required>
+                    <button type="submit" class="btn btn-primary" style="padding: 0.7rem 1.2rem;">Add</button>
+                </form>
+
+                <ul id="taskList" class="task-list"></ul>
+
+                <div class="task-actions">
+                    <span id="taskCounter">0 / 0 Done</span>
+                    <button type="button" id="uncheckAllBtn" class="reset-checks-btn">New Day (Uncheck All)</button>
+                </div>
+            </section>
+
+            <!-- RIGHT: Gym Attendance (Jan 1, 2026 - Dec 31, 2030) -->
+            <section class="panel calendar-panel">
+                <div class="panel-header">
+                    <h2>Gym Attendance</h2>
+                    <div class="calendar-controls">
+                        <select id="monthSelect"></select>
+                        <select id="yearSelect">
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                            <option value="2029">2029</option>
+                            <option value="2030">2030</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="stats-bar">
+                    <span>This Month: <strong id="monthCount">0</strong> days</span>
+                    <span>Year (<span id="selectedYearLabel">2026</span>): <strong id="yearCount">0</strong> days</span>
+                    <span>Total (2026-2030): <strong id="totalCount">0</strong> days</span>
+                </div>
+
+                <div class="weekdays">
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                </div>
+
+                <div id="daysGrid" class="days-grid"></div>
+
+                <div class="legend">
+                    <div class="legend-items">
+                        <span><i class="legend-box" style="background: var(--gold);"></i>Attended</span>
+                        <span><i class="legend-box" style="border: 2px solid var(--gold);"></i>Today</span>
+                    </div>
+                    <div>
+                        <button type="button" id="exportBtn" class="reset-checks-btn">Backup Data</button>
+                        <button type="button" id="importBtn" class="reset-checks-btn">Restore</button>
+                        <input type="file" id="importFile" accept=".json" style="display:none;">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Max Lift & Max Reps Tracker -->
+        <section class="panel pr-panel">
+            <div class="panel-header">
+                <h2>Max Lift &amp; Max Reps</h2>
+                <span id="prCountBadge" class="count-pill">0 Exercises</span>
+            </div>
+
+            <form id="prForm" class="pr-form">
+                <div class="pr-inputs">
+                    <div class="form-group">
+                        <label for="exerciseName">Exercise</label>
+                        <input type="text" id="exerciseName" list="commonExercises" placeholder="e.g., Bench Press" required>
+                        <datalist id="commonExercises">
+                            <option value="Bench Press">
+                            <option value="Squat">
+                            <option value="Deadlift">
+                            <option value="Overhead Press">
+                            <option value="Barbell Row">
+                            <option value="Lat Pulldown">
+                            <option value="Bicep Curl">
+                            <option value="Tricep Pushdown">
+                        </datalist>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="liftWeight">Weight (kg)</label>
+                        <input type="number" id="liftWeight" step="0.5" min="0" placeholder="e.g., 60" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="liftReps">Reps</label>
+                        <input type="number" id="liftReps" min="1" placeholder="e.g., 8" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary pr-submit">Log Lift &amp; Check PR</button>
+            </form>
+
+            <!-- Trophy / Level Unlocked Banner -->
+            <div id="prTrophyBanner" class="trophy-banner" style="display: none;">
+                <span class="trophy-tag">TROPHY UNLOCKED</span>
+                <h3 id="trophyHeading">New Personal Record!</h3>
+                <p id="trophyDetail"></p>
+            </div>
+
+            <!-- Exercise Records Grid -->
+            <div id="prGrid" class="pr-grid"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 RAVENFORGE by Chris Soriano. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. EVERYDAY TASK TRACKER (SAVED IN BROWSER)
+        // ==========================================
+        const TASKS_KEY = "chris_daily_tasks_v1";
+        const LAST_DATE_KEY = "chris_tasks_last_date_v1";
+
+        const taskForm = document.getElementById("taskForm");
+        const taskInput = document.getElementById("taskInput");
+        const taskList = document.getElementById("taskList");
+        const taskCounter = document.getElementById("taskCounter");
+        const uncheckAllBtn = document.getElementById("uncheckAllBtn");
+        const todayDateLabel = document.getElementById("todayDateLabel");
+
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        todayDateLabel.textContent = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+        let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [
+            { text: "Hit protein & calorie goal", done: false },
+            { text: "Workout / Gym session", done: false },
+            { text: "Code / Work on website", done: false }
+        ];
+
+        const savedDate = localStorage.getItem(LAST_DATE_KEY);
+        if (savedDate && savedDate !== todayStr) {
+            tasks = tasks.map(t => ({ ...t, done: false }));
+        }
+        localStorage.setItem(LAST_DATE_KEY, todayStr);
+
+        function saveAndRenderTasks() {
+            localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+            taskList.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                const li = document.createElement("li");
+                li.className = `task-item ${task.done ? "completed" : ""}`;
+
+                li.innerHTML = `
+                    <label class="task-left">
+                        <input type="checkbox" ${task.done ? "checked" : ""} onchange="toggleTask(${index})">
+                        <span>${escapeHTML(task.text)}</span>
+                    </label>
+                    <button type="button" class="delete-btn" title="Delete task" onclick="deleteTask(${index})">&times;</button>
+                `;
+                taskList.appendChild(li);
+            });
+
+            const doneCount = tasks.filter(t => t.done).length;
+            taskCounter.textContent = `${doneCount} / ${tasks.length} Done`;
+        }
+
+        taskForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const text = taskInput.value.trim();
+            if (!text) return;
+            tasks.push({ text, done: false });
+            taskInput.value = "";
+            saveAndRenderTasks();
+        });
+
+        window.toggleTask = function(index) {
+            tasks[index].done = !tasks[index].done;
+            saveAndRenderTasks();
+        };
+
+        window.deleteTask = function(index) {
+            tasks.splice(index, 1);
+            saveAndRenderTasks();
+        };
+
+        uncheckAllBtn.addEventListener("click", () => {
+            tasks = tasks.map(t => ({ ...t, done: false }));
+            saveAndRenderTasks();
+        });
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // ==========================================
+        // 2. GYM ATTENDANCE (JAN 2026 - DEC 31, 2030)
+        // ==========================================
+        const GYM_KEY = "chris_gym_attendance_2026_2030";
+        const monthNames = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        const monthSelect = document.getElementById("monthSelect");
+        const yearSelect = document.getElementById("yearSelect");
+        const daysGrid = document.getElementById("daysGrid");
+        const monthCountEl = document.getElementById("monthCount");
+        const yearCountEl = document.getElementById("yearCount");
+        const totalCountEl = document.getElementById("totalCount");
+        const selectedYearLabel = document.getElementById("selectedYearLabel");
+
+        let attendance = JSON.parse(localStorage.getItem(GYM_KEY)) || {};
+
+        monthNames.forEach((name, idx) => {
+            const opt = document.createElement("option");
+            opt.value = idx;
+            opt.textContent = name;
+            monthSelect.appendChild(opt);
+        });
+
+        const currentYear = Math.min(Math.max(now.getFullYear(), 2026), 2030);
+        yearSelect.value = currentYear;
+        monthSelect.value = now.getMonth();
+
+        function renderCalendar() {
+            const year = parseInt(yearSelect.value, 10);
+            const month = parseInt(monthSelect.value, 10);
+            selectedYearLabel.textContent = year;
+
+            daysGrid.innerHTML = "";
+
+            const firstDayOfWeek = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                const emptyCell = document.createElement("div");
+                emptyCell.className = "day-cell empty";
+                daysGrid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const cell = document.createElement("div");
+                cell.className = "day-cell";
+                cell.textContent = day;
+
+                if (attendance[dateKey]) {
+                    cell.classList.add("attended");
+                }
+                if (dateKey === todayStr) {
+                    cell.classList.add("today");
+                }
+
+                cell.addEventListener("click", () => {
+                    if (attendance[dateKey]) {
+                        delete attendance[dateKey];
+                    } else {
+                        attendance[dateKey] = true;
+                    }
+                    localStorage.setItem(GYM_KEY, JSON.stringify(attendance));
+                    renderCalendar();
+                });
+
+                daysGrid.appendChild(cell);
+            }
+
+            updateStats(year, month);
+        }
+
+        function updateStats(year, month) {
+            const allDates = Object.keys(attendance);
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+            const yearPrefix = `${year}-`;
+
+            const monthTotal = allDates.filter(d => d.startsWith(monthPrefix)).length;
+            const yearTotal = allDates.filter(d => d.startsWith(yearPrefix)).length;
+
+            monthCountEl.textContent = monthTotal;
+            yearCountEl.textContent = yearTotal;
+            totalCountEl.textContent = allDates.length;
+        }
+
+        monthSelect.addEventListener("change", renderCalendar);
+        yearSelect.addEventListener("change", renderCalendar);
+
+        // ==========================================
+        // 3. MAX LIFT & MAX REPS + AUTO ACHIEVEMENTS
+        // ==========================================
+        const PR_STORAGE_KEY = "ravenforge_max_lifts_v1";
+        const ACHIEVEMENTS_STORAGE_KEY = "chris_discipline_achievements_v1";
+
+        const prForm = document.getElementById("prForm");
+        const exerciseInput = document.getElementById("exerciseName");
+        const weightInput = document.getElementById("liftWeight");
+        const repsInput = document.getElementById("liftReps");
+        const prGrid = document.getElementById("prGrid");
+        const prCountBadge = document.getElementById("prCountBadge");
+        const trophyBanner = document.getElementById("prTrophyBanner");
+        const trophyHeading = document.getElementById("trophyHeading");
+        const trophyDetail = document.getElementById("trophyDetail");
+
+        let liftRecords = loadLiftRecords();
+
+        function loadLiftRecords() {
+            try {
+                const raw = localStorage.getItem(PR_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveLiftRecords() {
+            localStorage.setItem(PR_STORAGE_KEY, JSON.stringify(liftRecords));
+        }
+
+        function loadSharedAchievements() {
+            try {
+                const raw = localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function awardAchievementTrophy(title, notes) {
+            const list = loadSharedAchievements();
+            const todayFormatted = new Date().toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            });
+
+            list.unshift({
+                id: "trophy-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                title: title,
+                notes: notes,
+                photo: "",
+                date: todayFormatted
+            });
+
+            try {
+                localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                // Ignore if storage limit is reached
+            }
+        }
+
+        function getLiftLevel(maxKg) {
+            if (maxKg >= 140) return "Level V • Iron Titan Trophy";
+            if (maxKg >= 100) return "Level IV • Century Club Trophy";
+            if (maxKg >= 70) return "Level III • Heavy Forged Trophy";
+            if (maxKg >= 40) return "Level II • Steel Builder Trophy";
+            return "Level I • Initiate Trophy";
+        }
+
+        function showTrophyAlert(heading, detail) {
+            trophyHeading.textContent = heading;
+            trophyDetail.textContent = detail;
+            trophyBanner.style.display = "block";
+            trophyBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function renderLiftRecords() {
+            const entries = Object.values(liftRecords);
+            prCountBadge.textContent = `${entries.length} ${entries.length === 1 ? "Exercise" : "Exercises"}`;
+
+            if (entries.length === 0) {
+                prGrid.innerHTML = `
+                    <div class="pr-empty">
+                        <p>No exercise records logged yet.</p>
+                        <span>Enter an exercise like Bench Press, weight (kg), and reps above to start earning trophies.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            prGrid.innerHTML = entries.map((rec) => `
+                <article class="pr-card">
+                    <div class="pr-card-top">
+                        <div>
+                            <h3>${escapeHTML(rec.exercise)}</h3>
+                            <span class="pr-level">${escapeHTML(getLiftLevel(rec.maxKg))}</span>
+                        </div>
+                        <button type="button" class="delete-btn" onclick="deleteLiftRecord('${escapeHTML(rec.key)}')" title="Remove">&times;</button>
+                    </div>
+                    <div class="pr-stats">
+                        <div class="pr-stat-box">
+                            <small>MAX WEIGHT</small>
+                            <strong>${rec.maxKg} kg</strong>
+                        </div>
+                        <div class="pr-stat-box">
+                            <small>MAX REPS</small>
+                            <strong>${rec.maxReps} reps</strong>
+                        </div>
+                    </div>
+                    <p class="pr-meta">Best lift: ${rec.bestSetKg} kg &times; ${rec.bestSetReps} reps &bull; ${escapeHTML(rec.updatedAt)}</p>
+                </article>
+            `).join("");
+        }
+
+        window.deleteLiftRecord = function(key) {
+            delete liftRecords[key];
+            saveLiftRecords();
+            renderLiftRecords();
+        };
+
+        prForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const rawName = exerciseInput.value.trim();
+            const kg = parseFloat(weightInput.value);
+            const reps = parseInt(repsInput.value, 10);
+
+            if (!rawName || isNaN(kg) || kg < 0 || isNaN(reps) || reps < 1) return;
+
+            const cleanName = rawName.replace(/\s+/g, " ");
+            const key = cleanName.toLowerCase();
+            const prev = liftRecords[key];
+
+            const prevLevel = prev ? getLiftLevel(prev.maxKg) : null;
+            const isFirstTime = !prev;
+            const beatMaxKg = prev ? kg > prev.maxKg : true;
+            const beatMaxReps = prev ? reps > prev.maxReps : true;
+
+            const newMaxKg = prev ? Math.max(prev.maxKg, kg) : kg;
+            const newMaxReps = prev ? Math.max(prev.maxReps, reps) : reps;
+            const newLevel = getLiftLevel(newMaxKg);
+            const leveledUp = prevLevel && newLevel !== prevLevel;
+
+            const prevVolume = prev ? prev.bestSetKg * prev.bestSetReps : -1;
+            const currentVolume = kg * reps;
+            const updateBestSet = !prev || currentVolume >= prevVolume;
+
+            liftRecords[key] = {
+                key: key,
+                exercise: cleanName,
+                maxKg: newMaxKg,
+                maxReps: newMaxReps,
+                bestSetKg: updateBestSet ? kg : prev.bestSetKg,
+                bestSetReps: updateBestSet ? reps : prev.bestSetReps,
+                updatedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+            };
+
+            saveLiftRecords();
+            renderLiftRecords();
+
+            if (isFirstTime || beatMaxKg || beatMaxReps || leveledUp) {
+                let trophyTitle = "";
+                const reasons = [];
+
+                if (isFirstTime) {
+                    trophyTitle = `Trophy: First ${cleanName} Record (${kg} kg × ${reps} reps)`;
+                    reasons.push(`Logged baseline max of ${kg} kg and ${reps} reps (${newLevel})`);
+                } else {
+                    if (beatMaxKg) reasons.push(`New Max Weight: ${kg} kg (prev ${prev.maxKg} kg)`);
+                    if (beatMaxReps) reasons.push(`New Max Reps: ${reps} reps (prev ${prev.maxReps} reps)`);
+                    if (leveledUp) reasons.push(`Rank Up: ${newLevel}`);
+
+                    trophyTitle = leveledUp
+                        ? `${newLevel} — ${cleanName}`
+                        : `New PR Trophy: ${cleanName} (${newMaxKg} kg / ${newMaxReps} reps)`;
+                }
+
+                const trophyNotes = `${reasons.join(" • ")}. Added automatically to your Achievements.`;
+                awardAchievementTrophy(trophyTitle, trophyNotes);
+                showTrophyAlert(trophyTitle, trophyNotes);
+            } else {
+                trophyBanner.style.display = "none";
+            }
+
+            weightInput.value = "";
+            repsInput.value = "";
+            weightInput.focus();
+        });
+
+        // ==========================================
+        // 4. BACKUP & RESTORE JSON FILE
+        // ==========================================
+        document.getElementById("exportBtn").addEventListener("click", () => {
+            const backup = { tasks, attendance, maxLifts: liftRecords };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `ravenforge-backup-${todayStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        const importFile = document.getElementById("importFile");
+        document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+
+        importFile.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const data = JSON.parse(event.target.result);
+                    if (data.tasks) tasks = data.tasks;
+                    if (data.attendance) attendance = data.attendance;
+                    if (data.maxLifts && typeof data.maxLifts === "object") liftRecords = data.maxLifts;
+
+                    localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+                    localStorage.setItem(GYM_KEY, JSON.stringify(attendance));
+                    saveLiftRecords();
+
+                    saveAndRenderTasks();
+                    renderCalendar();
+                    renderLiftRecords();
+                    alert("Backup restored successfully!");
+                } catch {
+                    alert("Invalid backup file.");
+                }
+            };
+            reader.readAsText(file);
+            importFile.value = "";
+        });
+
+        saveAndRenderTasks();
+        renderCalendar();
+        renderLiftRecords();
+    </script>
+</body>
+</html>

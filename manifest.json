@@ -1,0 +1,17 @@
+{
+  "name": "RAVENFORGE",
+  "short_name": "RAVEN",
+  "start_url": "./Home.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "icons": [
+    {
+      "src": "logo-ravenforge.svg",
+      "sizes": "any",
+      "type": "Image/Applogo.svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

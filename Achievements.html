@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievements | Discipline & Fitness</title>
+    <link rel="stylesheet" href="WebsiteCs.css">
+    <link rel="stylesheet" href="AchievementCs.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d0d0d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="Images/Applogo.svg">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="logo">
+            <img src="Images/Applogo.svg" alt="RAVENFORGE" class="brand-logo">
+            <span>RAVEN<span>FORGE</span></span>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="Home.html">Home</a></li>
+                <li><a href="Tracker.html">Tracker</a></li>
+                <li><a href="Achievements.html">Achievements</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1 class="section-title">My Achievements</h1>
+       
+        <div class="achievement-layout">
+            <!-- Add Achievement Form -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Log New Achievement</h2>
+                </div>
+
+                <form id="achievementForm" class="achievement-form">
+                    <div class="form-group">
+                        <label for="achTitle">Achievement Title</label>
+                        <input type="text" id="achTitle" placeholder="e.g., 30 Days Consistent Gym" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="achNotes">Notes / Story</label>
+                        <textarea id="achNotes" rows="3" placeholder="Write what you accomplished, how it felt, or what pushed you..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="achPhoto">Add Photo (Optional)</label>
+                        <input type="file" id="achPhoto" accept="image/*">
+                        <div id="photoPreviewBox" class="preview-box" style="display: none;">
+                            <img id="photoPreview" src="" alt="Selected preview">
+                            <button type="button" id="clearPhotoBtn" class="small-btn">Remove Photo</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary full-btn">Save Achievement</button>
+                </form>
+
+                <!-- Congratulation Banner -->
+                <div id="congratsBox" class="congrats-box" style="display: none;">
+                    <span class="congrats-badge">ACHIEVEMENT UNLOCKED</span>
+                    <h3 id="congratsTitle">Congratulations!</h3>
+                    <p id="congratsText">Every step of discipline counts. Keep pushing forward.</p>
+                </div>
+            </section>
+
+            <!-- Saved Achievements List -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Unlocked Wall</h2>
+                    <span id="achCount" class="count-pill">0 Saved</span>
+                </div>
+
+                <div id="achievementList" class="achievement-grid"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Chris Soriano. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = "chris_discipline_achievements_v1";
+
+        const form = document.getElementById("achievementForm");
+        const titleInput = document.getElementById("achTitle");
+        const notesInput = document.getElementById("achNotes");
+        const photoInput = document.getElementById("achPhoto");
+        const previewBox = document.getElementById("photoPreviewBox");
+        const previewImg = document.getElementById("photoPreview");
+        const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+
+        const congratsBox = document.getElementById("congratsBox");
+        const congratsTitle = document.getElementById("congratsTitle");
+        const congratsText = document.getElementById("congratsText");
+
+        const achievementList = document.getElementById("achievementList");
+        const achCount = document.getElementById("achCount");
+
+        let currentPhotoData = "";
+        let achievements = loadAchievements();
+
+        function loadAchievements() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveAchievements() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(achievements));
+                return true;
+            } catch (e) {
+                alert("Storage limit reached (often caused by large photos). Try a smaller photo or remove an old one.");
+                return false;
+            }
+        }
+
+        // Resize image on canvas so phone photos don't quickly fill localStorage
+        function compressImage(file, maxWidth = 800, quality = 0.75) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        photoInput.addEventListener("change", async () => {
+            const file = photoInput.files[0];
+            if (!file) {
+                resetPhotoPreview();
+                return;
+            }
+            try {
+                currentPhotoData = await compressImage(file);
+                previewImg.src = currentPhotoData;
+                previewBox.style.display = "flex";
+            } catch (e) {
+                alert("Could not load that image. Please try another photo.");
+                resetPhotoPreview();
+            }
+        });
+
+        function resetPhotoPreview() {
+            currentPhotoData = "";
+            photoInput.value = "";
+            previewImg.src = "";
+            previewBox.style.display = "none";
+        }
+
+        clearPhotoBtn.addEventListener("click", resetPhotoPreview);
+
+        function showCongratulations(title) {
+            const messages = [
+                `Congratulations on "${title}"! Your consistency is paying off.`,
+                `Big win on "${title}"! Stay locked in and keep building momentum.`,
+                `Well done on "${title}"! Real discipline turns effort into proof.`
+            ];
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+
+            congratsTitle.textContent = "Congratulations!";
+            congratsText.textContent = randomMsg;
+            congratsBox.style.display = "block";
+            congratsBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderAchievements() {
+            achCount.textContent = `${achievements.length} ${achievements.length === 1 ? "Saved" : "Saved"}`;
+
+            if (achievements.length === 0) {
+                achievementList.innerHTML = `
+                    <div class="empty-state">
+                        <p>No achievements logged yet.</p>
+                        <span>Add your first win, milestone, or gym PR on the left.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            achievementList.innerHTML = achievements.map((item) => `
+                <article class="ach-card">
+                    ${item.photo ? `<img src="${item.photo}" alt="${escapeHTML(item.title)}" class="ach-photo">` : ""}
+                    <div class="ach-body">
+                        <div class="ach-top">
+                            <h3>${escapeHTML(item.title)}</h3>
+                            <button type="button" class="ach-delete" onclick="deleteAchievement('${item.id}')" title="Delete">&times;</button>
+                        </div>
+                        <span class="ach-date">${escapeHTML(item.date)}</span>
+                        ${item.notes ? `<p class="ach-notes">${escapeHTML(item.notes)}</p>` : ""}
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        window.deleteAchievement = function(id) {
+            achievements = achievements.filter((item) => item.id !== id);
+            saveAchievements();
+            renderAchievements();
+        };
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const title = titleInput.value.trim();
+            const notes = notesInput.value.trim();
+
+            if (!title) return;
+
+            const newAchievement = {
+                id: Date.now().toString(),
+                title: title,
+                notes: notes,
+                photo: currentPhotoData,
+                date: new Date().toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric"
+                })
+            };
+
+            achievements.unshift(newAchievement);
+            if (!saveAchievements()) {
+                achievements.shift();
+                return;
+            }
+
+            renderAchievements();
+            showCongratulations(title);
+
+            titleInput.value = "";
+            notesInput.value = "";
+            resetPhotoPreview();
+        });
+
+        renderAchievements();
+    </script>
+</body>
+</html>
