@@ -1,3 +1,76 @@
+.install-banner[hidden] {
+    display: none;
+}
+
+.install-banner {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    max-width: 420px;
+    padding: 0.75rem 0.95rem;
+    background: linear-gradient(165deg, #1b1b20 0%, #101013 100%);
+    border: 1px solid #d4af37;
+    border-radius: 8px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+    color: #f4f4f6;
+}
+
+.install-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.82rem;
+}
+
+.install-banner-text strong {
+    color: #d4af37;
+    font-size: 0.9rem;
+}
+
+.install-banner-text span {
+    color: #b8b8c2;
+    font-size: 0.76rem;
+}
+
+.install-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.btn-install {
+    background: linear-gradient(135deg, #e5c158 0%, #d4af37 100%);
+    color: #0d0d0f;
+    border: none;
+    border-radius: 5px;
+    padding: 0.42rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-dismiss {
+    background: transparent;
+    color: #b8b8c2;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.btn-dismiss:hover {
+    color: #ffffff;
+    border-color: #d4af37;
+}
 /* === Global Variables & Reset === */
 :root {
     --bg-black: #0d0d0d;
