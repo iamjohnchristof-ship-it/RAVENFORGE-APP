@@ -1,86 +1,12 @@
-.install-banner[hidden] {
-    display: none;
-}
-
-.install-banner {
-    position: fixed;
-    bottom: 1rem;
-    right: 1rem;
-    z-index: 999;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem;
-    max-width: 420px;
-    padding: 0.75rem 0.95rem;
-    background: linear-gradient(165deg, #1b1b20 0%, #101013 100%);
-    border: 1px solid #d4af37;
-    border-radius: 8px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
-    color: #f4f4f6;
-}
-
-.install-banner-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    font-size: 0.82rem;
-}
-
-.install-banner-text strong {
-    color: #d4af37;
-    font-size: 0.9rem;
-}
-
-.install-banner-text span {
-    color: #b8b8c2;
-    font-size: 0.76rem;
-}
-
-.install-banner-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-shrink: 0;
-}
-
-.btn-install {
-    background: linear-gradient(135deg, #e5c158 0%, #d4af37 100%);
-    color: #0d0d0f;
-    border: none;
-    border-radius: 5px;
-    padding: 0.42rem 0.75rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.btn-dismiss {
-    background: transparent;
-    color: #b8b8c2;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 5px;
-    width: 28px;
-    height: 28px;
-    font-size: 1rem;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.btn-dismiss:hover {
-    color: #ffffff;
-    border-color: #d4af37;
-}
-/* === Global Variables & Reset === */
 :root {
     --bg-black: #0d0d0d;
-    --bg-dark-gray: #1a1a1a;
-    --card-gray: #222222;
-    --border-gray: #333333;
+    --bg-dark-gray: #18181c;
+    --card-gray: #222227;
+    --border-gray: #2e2e36;
     --gold: #d4af37;
-    --gold-hover: #f1c40f;
-    --text-light: #f4f4f4;
-    --text-muted: #a0a0a0;
+    --gold-hover: #f0c93d;
+    --text-light: #f4f4f6;
+    --text-muted: #a2a2ae;
 }
 
 * {
@@ -113,14 +39,16 @@ main {
 a {
     text-decoration: none;
     color: inherit;
-    transition: 0.25s ease;
+    transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* === Navigation Bar (PC Default) === */
 .navbar {
-    background-color: var(--bg-dark-gray);
-    border-bottom: 1px solid var(--border-gray);
-    padding: 1.15rem 8%;
+    background-color: rgba(20, 20, 24, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    padding: 1.05rem 8%;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -130,7 +58,7 @@ a {
 }
 
 .logo {
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     font-weight: 700;
     letter-spacing: 2px;
     color: var(--text-light);
@@ -147,73 +75,173 @@ a {
 }
 
 .nav-links a {
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     font-weight: 500;
     color: var(--text-muted);
     padding-bottom: 4px;
+    position: relative;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
     color: var(--gold);
-    border-bottom: 2px solid var(--gold);
+}
+
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--gold);
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+    width: 100%;
 }
 
 /* === Containers, Titles & Buttons (PC Default) === */
 .container {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 4rem 8%;
+    padding: 3.5rem 8%;
 }
 
 .section-title {
-    font-size: 2rem;
+    font-size: 1.95rem;
     margin-bottom: 2rem;
     text-align: center;
     color: var(--text-light);
+    letter-spacing: 0.3px;
 }
 
 .section-title::after {
     content: "";
     display: block;
-    width: 50px;
+    width: 52px;
     height: 3px;
-    background-color: var(--gold);
-    margin: 0.6rem auto 0;
+    background: linear-gradient(90deg, var(--gold), var(--gold-hover));
+    border-radius: 999px;
+    margin: 0.65rem auto 0;
 }
 
 .btn {
-    padding: 0.8rem 1.8rem;
-    border-radius: 4px;
+    padding: 0.78rem 1.75rem;
+    border-radius: 5px;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     cursor: pointer;
     display: inline-block;
     text-align: center;
-    transition: 0.25s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.22s ease,
+                border-color 0.22s ease,
+                color 0.22s ease,
+                box-shadow 0.22s ease;
+}
+
+.btn:active {
+    transform: scale(0.97);
 }
 
 .btn-primary {
-    background-color: var(--gold);
+    background: linear-gradient(135deg, #e2be45 0%, var(--gold) 100%);
     color: var(--bg-black);
-    border: 2px solid var(--gold);
+    border: 1px solid var(--gold);
+    box-shadow: 0 6px 18px rgba(212, 175, 55, 0.2);
 }
 
 .btn-primary:hover {
-    background-color: var(--gold-hover);
-    border-color: var(--gold-hover);
+    background: linear-gradient(135deg, var(--gold-hover) 0%, #e0b62b 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(212, 175, 55, 0.3);
 }
 
 .btn-outline {
-    background-color: transparent;
+    background-color: rgba(13, 13, 15, 0.55);
     color: var(--gold);
-    border: 2px solid var(--gold);
+    border: 1px solid rgba(212, 175, 55, 0.75);
 }
 
 .btn-outline:hover {
     background-color: var(--gold);
     color: var(--bg-black);
+    transform: translateY(-2px);
+}
+
+/* === Smooth Page Switch Transition === */
+body.rf-page-ready {
+    animation: rfPageEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.rf-page-leaving {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+@keyframes rfPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* === Home Title Slide From Left === */
+.rf-slide-left {
+    opacity: 0;
+    transform: translateX(-52px);
+    animation: rfSlideFromLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+@keyframes rfSlideFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-52px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* === Pop-Up Animation for Elements === */
+.anim-pop {
+    opacity: 0;
+    transform: scale(0.95) translateY(12px);
+    transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.anim-pop.is-visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+/* === Text Typing Effect === */
+[data-typing]::after {
+    content: "|";
+    margin-left: 2px;
+    color: var(--gold);
+    animation: rfBlinkCursor 0.85s infinite;
+}
+
+[data-typing].typing-done::after {
+    display: none;
+}
+
+@keyframes rfBlinkCursor {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
 }
 
 /* === Footer === */
@@ -221,9 +249,9 @@ footer {
     background-color: var(--bg-dark-gray);
     border-top: 1px solid var(--border-gray);
     text-align: center;
-    padding: 1.5rem 8%;
+    padding: 1.45rem 8%;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
 }
 
 /* === Auto Switch to Phone Size (<= 768px) === */
@@ -240,19 +268,16 @@ footer {
 
     .logo {
         font-size: 1.3rem;
-        div class="logo">
-        img src="Images/Applogo.svg" alt="RAVENFORGE" class="brand-logo">
-        span>RAVEN<span>FORGE</span></span>
     }
 
     .nav-links {
-        gap: 0.5rem 0.9rem;
+        gap: 0.5rem 1rem;
         flex-wrap: wrap;
         justify-content: center;
     }
 
     .nav-links a {
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         padding: 0.2rem;
     }
 
@@ -273,5 +298,18 @@ footer {
     footer {
         padding: 1rem 4%;
         font-size: 0.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.rf-page-ready,
+    body.rf-page-leaving,
+    .rf-slide-left,
+    .anim-pop,
+    [data-typing]::after {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }
