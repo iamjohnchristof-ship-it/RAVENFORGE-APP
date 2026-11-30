@@ -1,4 +1,20 @@
 /* === Achievements Page Styles (PC Default) === */
+body {
+    background-color: var(--bg-black);
+    background-image:
+        radial-gradient(circle at 50% 25%, rgba(13, 13, 15, 0.58) 0%, rgba(10, 10, 12, 0.88) 72%, rgba(8, 8, 10, 0.96) 100%),
+        url("Images/Achievements.jpg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+}
+
 .logo {
     display: flex;
     align-items: center;
@@ -13,6 +29,12 @@
     border-radius: 6px;
     display: block;
 }
+
+.section-title {
+    min-height: 2.5rem;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
 .achievement-layout {
     display: grid;
     grid-template-columns: 1fr 1.4fr;
@@ -21,10 +43,13 @@
 }
 
 .panel {
-    background-color: var(--bg-dark-gray);
-    border: 1px solid var(--border-gray);
+    background: linear-gradient(180deg, rgba(24, 24, 28, 0.92) 0%, rgba(13, 13, 17, 0.96) 100%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(212, 175, 55, 0.24);
     border-radius: 8px;
     padding: 1.8rem;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
 }
 
 .panel-header {
@@ -75,7 +100,7 @@
 .form-group textarea {
     width: 100%;
     padding: 0.72rem 0.9rem;
-    background-color: var(--bg-black);
+    background-color: rgba(10, 10, 12, 0.9);
     border: 1px solid var(--border-gray);
     border-radius: 5px;
     color: var(--text-light);
@@ -90,7 +115,7 @@
 }
 
 .form-group input[type="file"] {
-    background-color: var(--bg-black);
+    background-color: rgba(10, 10, 12, 0.9);
     border: 1px dashed var(--border-gray);
     border-radius: 5px;
     padding: 0.65rem;
@@ -101,7 +126,7 @@
 
 .preview-box {
     margin-top: 0.5rem;
-    background-color: var(--bg-black);
+    background-color: rgba(10, 10, 12, 0.92);
     border: 1px solid var(--border-gray);
     border-radius: 6px;
     padding: 0.65rem;
@@ -146,7 +171,7 @@
     border: 1px solid var(--gold);
     border-radius: 8px;
     text-align: center;
-    animation: popIn 0.25s ease;
+    animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .congrats-badge {
@@ -175,11 +200,11 @@
 @keyframes popIn {
     from {
         opacity: 0;
-        transform: translateY(6px);
+        transform: scale(0.96) translateY(8px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: scale(1) translateY(0);
     }
 }
 
@@ -191,18 +216,21 @@
 }
 
 .ach-card {
-    background-color: var(--bg-black);
+    background-color: rgba(10, 10, 12, 0.92);
     border: 1px solid var(--border-gray);
+    border-top: 2px solid rgba(212, 175, 55, 0.55);
     border-radius: 6px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.25s ease, border-color 0.25s ease;
+    animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
 }
 
 .ach-card:hover {
     transform: translateY(-4px);
     border-color: var(--gold);
+    box-shadow: 0 10px 22px rgba(212, 175, 55, 0.12);
 }
 
 .ach-photo {
@@ -265,7 +293,7 @@
     text-align: center;
     padding: 2rem 1rem;
     color: var(--text-muted);
-    background-color: var(--bg-black);
+    background-color: rgba(10, 10, 12, 0.9);
     border: 1px dashed var(--border-gray);
     border-radius: 6px;
 }
@@ -282,6 +310,10 @@
 
 /* === Auto Switch to Phone Size (<= 768px) === */
 @media (max-width: 768px) {
+    body {
+        background-attachment: scroll;
+    }
+
     .achievement-layout {
         grid-template-columns: 1fr;
         gap: 1.2rem;
