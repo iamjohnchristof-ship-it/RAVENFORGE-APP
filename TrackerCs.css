@@ -2,7 +2,7 @@
 body {
     background-color: var(--bg-black);
     background-image:
-        radial-gradient(circle at 50% 25%, rgba(13, 13, 15, 0.58) 0%, rgba(10, 10, 12, 0.88) 72%, rgba(8, 8, 10, 0.95) 100%),
+        radial-gradient(circle at 50% 25%, rgba(13, 13, 15, 0.56) 0%, rgba(10, 10, 12, 0.88) 72%, rgba(8, 8, 10, 0.96) 100%),
         url("Images/TrackerBG.jpg");
     background-size: cover;
     background-position: center center;
@@ -16,10 +16,10 @@ body {
 }
 
 .section-title {
+    min-height: 2.5rem;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
 }
 
-/* === Tracker Page Layout & Panels (PC Default - Compact & Space-Maximized) === */
 .logo {
     display: flex;
     align-items: center;
@@ -35,197 +35,233 @@ body {
     display: block;
 }
 
+/* === Main 2-Column Workspace (Left Stack + Compact Right PR Recorder) === */
 .tracker-grid {
     display: grid;
-    grid-template-columns: 1fr 0.95fr;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1.45fr) minmax(265px, 0.72fr);
+    gap: 0.85rem;
     align-items: start;
 }
 
+.left-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
 .panel {
-    background: linear-gradient(180deg, rgba(24, 24, 29, 0.9) 0%, rgba(14, 14, 18, 0.94) 100%);
+    background: linear-gradient(180deg, rgba(25, 25, 31, 0.92) 0%, rgba(13, 13, 17, 0.96) 100%);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     border: 1px solid rgba(212, 175, 55, 0.24);
     border-radius: 7px;
-    padding: 0.95rem 1.05rem;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    padding: 0.75rem 0.9rem;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.62);
 }
 
 .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.65rem;
-    border-bottom: 1px solid var(--border-gray);
-    padding-bottom: 0.45rem;
-    flex-wrap: wrap;
     gap: 0.4rem;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-gray);
 }
 
 .panel-header h2 {
     color: var(--gold);
-    font-size: 1.05rem;
+    font-size: 0.92rem;
     letter-spacing: 0.2px;
 }
 
-/* === Compact Daily Tasks === */
-.task-input-group {
-    display: flex;
-    gap: 0.35rem;
-    margin-bottom: 0.6rem;
-}
-
-.task-input-group input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.45rem 0.65rem;
-    background-color: rgba(10, 10, 12, 0.88);
-    border: 1px solid var(--border-gray);
-    border-radius: 4px;
-    color: var(--text-light);
-    font-size: 0.82rem;
-    transition: border-color 0.2s ease;
-}
-
-.task-input-group input:focus {
-    outline: none;
-    border-color: var(--gold);
-}
-
-.task-list {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.35rem;
-}
-
-.task-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.35rem;
-    background-color: rgba(10, 10, 12, 0.88);
-    border: 1px solid var(--border-gray);
-    padding: 0.42rem 0.55rem;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    transition: border-color 0.2s ease;
-}
-
-.task-item:hover {
-    border-color: rgba(212, 175, 55, 0.45);
-}
-
-.task-item.completed span {
-    text-decoration: line-through;
+.mini-tag,
+.mini-date {
+    font-size: 0.68rem;
     color: var(--text-muted);
 }
 
-.task-left {
+/* === 1. HUD Attendance Analytics Panel === */
+.analytics-panel {
+    position: relative;
+    border-top: 2px solid var(--gold);
+    padding: 0.65rem 0.85rem;
+    background: linear-gradient(155deg, rgba(29, 30, 38, 0.93) 0%, rgba(12, 12, 16, 0.96) 100%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.66), inset 0 0 0 1px rgba(212, 175, 55, 0.12);
+}
+
+.hud-analytics-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(150px, 0.95fr);
+    gap: 0.6rem;
+    align-items: stretch;
+}
+
+.hud-chart-box {
+    position: relative;
+    background: rgba(9, 10, 13, 0.88);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 5px;
+    padding: 0.4rem 0.45rem 0.3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.hud-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    margin-bottom: 0.2rem;
+}
+
+.hud-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    margin-right: 3px;
+    vertical-align: middle;
+}
+
+.hud-dot-gold {
+    background: #ffd43b;
+}
+
+.hud-dot-amber {
+    background: #ff8c24;
+}
+
+.hud-pill {
+    margin-left: auto;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 0.58rem;
+}
+
+#attendanceTrendCanvas {
+    width: 100%;
+    height: 112px;
+    display: block;
+}
+
+.hud-side-box {
+    background: rgba(9, 10, 13, 0.88);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 5px;
+    padding: 0.42rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+}
+
+.hud-ring-row {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    cursor: pointer;
-    flex: 1;
+}
+
+#attendanceRingCanvas {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+}
+
+.hud-ring-meta {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    word-break: break-word;
-    line-height: 1.25;
 }
 
-.task-left input[type="checkbox"] {
-    accent-color: var(--gold);
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
-    cursor: pointer;
-}
-
-.delete-btn {
-    background: none;
-    border: none;
+.hud-ring-meta small {
+    font-size: 0.52rem;
     color: var(--text-muted);
-    cursor: pointer;
-    font-size: 1rem;
-    line-height: 1;
-    padding: 0 0.2rem;
-    flex-shrink: 0;
-    transition: color 0.2s ease;
+    letter-spacing: 0.4px;
 }
 
-.delete-btn:hover {
-    color: #e74c3c;
+.hud-ring-meta strong {
+    color: var(--gold);
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1.1;
 }
 
-.task-actions {
-    margin-top: 0.65rem;
-    padding-top: 0.45rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+.hud-ring-meta span {
+    font-size: 0.58rem;
+    color: #d7d7df;
+}
+
+.hud-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+}
+
+.hud-bar-label {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    font-size: 0.75rem;
+    font-size: 0.54rem;
+    color: var(--text-muted);
+    margin-bottom: 0.1rem;
+}
+
+.hud-bar-track {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.hud-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.fill-gold {
+    background: linear-gradient(90deg, #d4af37, #ffe066);
+}
+
+.fill-amber {
+    background: linear-gradient(90deg, #e86f1c, #ffb020);
+}
+
+.hud-foot-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.3rem;
+    padding-top: 0.24rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.56rem;
     color: var(--text-muted);
 }
 
-.reset-checks-btn {
-    background-color: rgba(10, 10, 12, 0.88);
-    border: 1px solid var(--border-gray);
-    color: var(--text-muted);
-    padding: 0.26rem 0.52rem;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.7rem;
-    font-weight: 600;
-    transition: 0.2s ease;
-}
-
-.reset-checks-btn:hover {
-    border-color: var(--gold);
+.hud-foot-stats strong {
     color: var(--gold);
 }
 
-/* === Compact & Space-Maximized Gym Attendance Calendar (2026 - 2030) === */
+/* === 2. Compact Landscape Gym Attendance Calendar === */
 .calendar-panel {
-    max-width: 390px;
-    width: 100%;
-    justify-self: center;
-    padding: 0.8rem 0.9rem;
-    border-top: 3px solid var(--gold);
-    border-right-color: rgba(212, 175, 55, 0.28);
-    border-bottom-color: rgba(212, 175, 55, 0.28);
-    border-left-color: rgba(212, 175, 55, 0.28);
-    background: linear-gradient(165deg, rgba(28, 28, 34, 0.92) 0%, rgba(13, 13, 16, 0.96) 100%);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 55, 0.08);
-}
-
-.calendar-panel .panel-header {
-    margin-bottom: 0.45rem;
-    padding-bottom: 0.38rem;
-    gap: 0.3rem;
-}
-
-.calendar-panel .panel-header h2 {
-    font-size: 0.98rem;
+    padding: 0.65rem 0.85rem;
 }
 
 .calendar-controls {
     display: flex;
-    gap: 0.28rem;
-    align-items: center;
+    gap: 0.25rem;
 }
 
 select {
-    background-color: rgba(10, 10, 12, 0.88);
+    background-color: rgba(10, 10, 12, 0.9);
     color: var(--text-light);
     border: 1px solid var(--border-gray);
-    padding: 0.22rem 0.38rem;
+    padding: 0.18rem 0.35rem;
     border-radius: 4px;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     cursor: pointer;
-    transition: border-color 0.2s ease;
 }
 
 select:hover,
@@ -234,65 +270,45 @@ select:focus {
     border-color: var(--gold);
 }
 
-.stats-bar {
+.landscape-cal-body {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.28rem;
-    background-color: rgba(10, 10, 12, 0.85);
-    padding: 0.3rem;
-    border-radius: 5px;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    margin-bottom: 0.45rem;
-    font-size: 0.64rem;
-    text-align: center;
-    color: var(--text-muted);
+    grid-template-columns: minmax(0, 1fr) 118px;
+    gap: 0.65rem;
+    align-items: center;
 }
 
-.stats-bar span {
-    background-color: rgba(10, 10, 12, 0.88);
-    border: 1px solid var(--border-gray);
-    border-radius: 4px;
-    padding: 0.2rem 0.18rem;
-    line-height: 1.1;
-}
-
-.stats-bar span strong {
-    display: block;
-    color: var(--gold);
-    font-size: 0.86rem;
-    font-weight: 800;
-    margin-top: 0.08rem;
+.cal-matrix {
+    min-width: 0;
 }
 
 .weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     text-align: center;
-    font-size: 0.64rem;
+    font-size: 0.58rem;
     font-weight: 700;
     color: var(--gold);
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.14rem;
 }
 
 .days-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 0.18rem;
+    gap: 0.14rem;
 }
 
 .day-cell {
-    height: 27px;
+    height: 20px;
     background-color: rgba(10, 10, 12, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 4px;
+    border-radius: 3px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 0.72rem;
-    font-weight: 500;
+    font-size: 0.64rem;
     user-select: none;
-    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    transition: transform 0.12s ease, border-color 0.12s ease;
 }
 
 .day-cell:hover:not(.empty) {
@@ -314,10 +330,6 @@ select:focus {
     border-color: var(--gold);
 }
 
-.day-cell.attended:hover {
-    color: var(--bg-black);
-}
-
 .day-cell.today {
     border-color: var(--gold);
     box-shadow: inset 0 0 0 1.5px var(--gold);
@@ -326,91 +338,231 @@ select:focus {
 }
 
 .day-cell.attended.today {
-    box-shadow: inset 0 0 0 2px var(--bg-black);
+    box-shadow: inset 0 0 0 1.5px var(--bg-black);
     color: var(--bg-black);
 }
 
-.legend {
+.cal-side-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    background-color: rgba(10, 10, 12, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 5px;
+    padding: 0.38rem;
+}
+
+.mini-stat {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 0.45rem;
-    padding-top: 0.4rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 0.66rem;
+    font-size: 0.62rem;
     color: var(--text-muted);
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    padding: 0.12rem 0.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.legend-items {
+.mini-stat strong {
+    color: var(--gold);
+    font-size: 0.72rem;
+}
+
+.cal-mini-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.22rem;
+    margin-top: 0.1rem;
+}
+
+.legend-mini {
     display: flex;
-    gap: 0.55rem;
-    align-items: center;
+    justify-content: space-between;
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    padding-top: 0.1rem;
 }
 
 .legend-box {
     display: inline-block;
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 2px;
     margin-right: 3px;
     vertical-align: middle;
 }
 
-.calendar-panel .reset-checks-btn {
-    padding: 0.2rem 0.45rem;
-    font-size: 0.64rem;
+/* === 3. Everyday Tasks (Below Calendar) === */
+.task-input-group {
+    display: flex;
+    gap: 0.3rem;
+    margin-bottom: 0.45rem;
 }
 
-/* === Compact Max Lift & Max Reps Tracker === */
+.task-input-group input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.36rem 0.55rem;
+    background-color: rgba(10, 10, 12, 0.88);
+    border: 1px solid var(--border-gray);
+    border-radius: 4px;
+    color: var(--text-light);
+    font-size: 0.76rem;
+}
+
+.task-input-group input:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+.task-add-btn {
+    padding: 0.34rem 0.75rem;
+    font-size: 0.74rem;
+}
+
+.task-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.28rem;
+}
+
+.task-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.3rem;
+    background-color: rgba(10, 10, 12, 0.88);
+    border: 1px solid var(--border-gray);
+    padding: 0.34rem 0.48rem;
+    border-radius: 4px;
+    font-size: 0.73rem;
+    animation: rfItemPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rfItemPop {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.task-item.completed span {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+    line-height: 1.2;
+}
+
+.task-left input[type="checkbox"] {
+    accent-color: var(--gold);
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.92rem;
+    line-height: 1;
+    padding: 0 0.15rem;
+    flex-shrink: 0;
+}
+
+.delete-btn:hover {
+    color: #e74c3c;
+}
+
+.task-actions {
+    margin-top: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
+.reset-checks-btn {
+    background-color: rgba(10, 10, 12, 0.88);
+    border: 1px solid var(--border-gray);
+    color: var(--text-muted);
+    padding: 0.2rem 0.42rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.62rem;
+    font-weight: 600;
+}
+
+.reset-checks-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+/* === 4. Smaller Max Lift & Max Reps Recorder === */
 .pr-panel {
-    margin-top: 1rem;
+    padding: 0.65rem 0.75rem;
 }
 
 .count-pill {
     background-color: rgba(10, 10, 12, 0.88);
     border: 1px solid var(--gold);
     color: var(--gold);
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 0.16rem 0.55rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
     border-radius: 999px;
 }
 
 .pr-form {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.4rem;
 }
 
 .pr-inputs {
     display: grid;
-    grid-template-columns: 1.5fr 0.8fr 0.8fr auto;
-    gap: 0.5rem;
-    align-items: end;
+    grid-template-columns: 1.4fr 0.8fr 0.8fr;
+    gap: 0.32rem;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 0.22rem;
+    gap: 0.15rem;
 }
 
 .form-group label {
-    font-size: 0.74rem;
+    font-size: 0.64rem;
     color: var(--text-muted);
     font-weight: 600;
 }
 
 .form-group input {
     width: 100%;
-    padding: 0.42rem 0.6rem;
+    padding: 0.3rem 0.42rem;
     background-color: rgba(10, 10, 12, 0.88);
     border: 1px solid var(--border-gray);
     border-radius: 4px;
     color: var(--text-light);
-    font-size: 0.82rem;
+    font-size: 0.72rem;
 }
 
 .form-group input:focus {
@@ -419,246 +571,170 @@ select:focus {
 }
 
 .pr-submit {
-    padding: 0.45rem 0.85rem;
-    font-size: 0.8rem;
-    white-space: nowrap;
+    padding: 0.34rem 0.6rem;
+    font-size: 0.72rem;
+    width: 100%;
 }
 
 .trophy-banner {
-    margin-top: 0.65rem;
-    padding: 0.65rem 0.8rem;
-    background: linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(13, 13, 13, 0.95));
+    margin-top: 0.45rem;
+    padding: 0.45rem 0.55rem;
+    background: linear-gradient(145deg, rgba(212, 175, 55, 0.16), rgba(13, 13, 13, 0.95));
     border: 1px solid var(--gold);
-    border-radius: 5px;
+    border-radius: 4px;
+    animation: rfItemPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .trophy-tag {
     display: inline-block;
     background-color: var(--gold);
     color: var(--bg-black);
-    font-size: 0.62rem;
+    font-size: 0.54rem;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    padding: 0.12rem 0.45rem;
-    border-radius: 3px;
-    margin-bottom: 0.25rem;
+    letter-spacing: 0.9px;
+    padding: 0.08rem 0.35rem;
+    border-radius: 2px;
+    margin-bottom: 0.15rem;
 }
 
 .trophy-banner h3 {
     color: var(--gold);
-    font-size: 0.92rem;
-    margin-bottom: 0.15rem;
+    font-size: 0.76rem;
+    margin-bottom: 0.1rem;
 }
 
 .trophy-banner p {
-    font-size: 0.78rem;
+    font-size: 0.66rem;
     color: var(--text-light);
+    line-height: 1.25;
 }
 
 .pr-grid {
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-    gap: 0.55rem;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 0.1rem;
 }
 
 .pr-card {
     background-color: rgba(10, 10, 12, 0.88);
     border: 1px solid var(--border-gray);
     border-top: 2px solid var(--gold);
-    border-radius: 5px;
-    padding: 0.65rem 0.75rem;
+    border-radius: 4px;
+    padding: 0.45rem 0.55rem;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.3rem;
+    animation: rfItemPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .pr-card-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 0.35rem;
+    gap: 0.25rem;
 }
 
 .pr-card-top h3 {
     color: var(--gold);
-    font-size: 0.88rem;
-    line-height: 1.2;
+    font-size: 0.76rem;
+    line-height: 1.15;
 }
 
 .pr-level {
     display: block;
-    font-size: 0.66rem;
+    font-size: 0.58rem;
     color: var(--text-muted);
-    margin-top: 0.1rem;
+    margin-top: 0.06rem;
 }
 
 .pr-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.35rem;
+    gap: 0.25rem;
 }
 
 .pr-stat-box {
-    background-color: rgba(10, 10, 12, 0.88);
+    background-color: rgba(18, 18, 22, 0.9);
     border: 1px solid var(--border-gray);
-    border-radius: 4px;
-    padding: 0.35rem 0.4rem;
+    border-radius: 3px;
+    padding: 0.22rem 0.3rem;
     text-align: center;
 }
 
 .pr-stat-box small {
     display: block;
-    font-size: 0.6rem;
+    font-size: 0.52rem;
     color: var(--text-muted);
-    letter-spacing: 0.4px;
 }
 
 .pr-stat-box strong {
     color: var(--text-light);
-    font-size: 0.84rem;
+    font-size: 0.72rem;
 }
 
 .pr-meta {
-    font-size: 0.66rem;
+    font-size: 0.58rem;
     color: var(--text-muted);
-    line-height: 1.25;
+    line-height: 1.2;
 }
 
 .pr-empty {
-    grid-column: 1 / -1;
     text-align: center;
-    padding: 0.9rem 0.75rem;
+    padding: 0.65rem 0.5rem;
     border: 1px dashed var(--border-gray);
-    border-radius: 5px;
+    border-radius: 4px;
     color: var(--text-muted);
-    font-size: 0.78rem;
+    font-size: 0.68rem;
 }
 
 .pr-empty p {
     color: var(--text-light);
     font-weight: 600;
-    margin-bottom: 0.15rem;
+    margin-bottom: 0.1rem;
 }
 
-/* === Auto Switch to Phone Size (<= 768px) === */
-@media (max-width: 768px) {
+/* === Tablet & Phone Responsive Adjustments === */
+@media (max-width: 900px) {
     .tracker-grid {
         grid-template-columns: 1fr;
-        gap: 0.75rem;
-    }
-
-    .panel {
-        padding: 0.75rem 0.8rem;
-    }
-
-    .panel-header {
-        margin-bottom: 0.5rem;
-        padding-bottom: 0.38rem;
-        gap: 0.3rem;
-    }
-
-    .panel-header h2 {
-        font-size: 0.95rem;
-    }
-
-    .task-input-group {
-        gap: 0.3rem;
-        margin-bottom: 0.45rem;
-    }
-
-    .task-input-group input {
-        padding: 0.38rem 0.55rem;
-        font-size: 0.78rem;
-    }
-
-    .task-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.28rem;
-    }
-
-    .task-item {
-        padding: 0.35rem 0.45rem;
-        font-size: 0.74rem;
-    }
-
-    .task-left {
-        gap: 0.35rem;
-    }
-
-    .task-left input[type="checkbox"] {
-        width: 13px;
-        height: 13px;
-    }
-
-    .task-actions {
-        margin-top: 0.45rem;
-        padding-top: 0.38rem;
-        font-size: 0.7rem;
-    }
-
-    .calendar-panel {
-        max-width: 350px;
-        padding: 0.7rem 0.75rem;
-    }
-
-    select {
-        padding: 0.2rem 0.34rem;
-        font-size: 0.68rem;
-    }
-
-    .stats-bar {
-        gap: 0.22rem;
-        padding: 0.25rem;
-        margin-bottom: 0.4rem;
-        font-size: 0.6rem;
-    }
-
-    .stats-bar span strong {
-        font-size: 0.78rem;
-    }
-
-    .weekdays {
-        font-size: 0.6rem;
-        margin-bottom: 0.15rem;
-    }
-
-    .days-grid {
-        gap: 0.16rem;
-    }
-
-    .day-cell {
-        height: 25px;
-        font-size: 0.68rem;
-    }
-
-    .legend {
-        margin-top: 0.4rem;
-        padding-top: 0.35rem;
-        font-size: 0.62rem;
-    }
-
-    .pr-panel {
-        margin-top: 0.75rem;
-    }
-
-    .pr-inputs {
-        grid-template-columns: 1fr 1fr;
-        gap: 0.4rem;
-    }
-
-    .pr-inputs .form-group:first-child {
-        grid-column: 1 / -1;
-    }
-
-    .pr-submit {
-        grid-column: 1 / -1;
-        width: 100%;
-        padding: 0.42rem;
     }
 
     .pr-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-height: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .hud-analytics-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .landscape-cal-body {
+        grid-template-columns: 1fr;
         gap: 0.4rem;
+    }
+
+    .cal-side-meta {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .mini-stat {
+        flex: 1 1 30%;
+        border-bottom: none;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .task-list,
+    .pr-grid {
+        grid-template-columns: 1fr;
     }
 }
