@@ -12,483 +12,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" type="image/svg+xml" href="Images/Applogo.svg">
-    <style>
-        /* === Tracker Page Specific Styles === */
-        .tracker-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.25fr;
-            gap: 2rem;
-            align-items: start;
-        }
-
-        .panel {
-            background-color: var(--bg-dark-gray);
-            border: 1px solid var(--border-gray);
-            border-radius: 8px;
-            padding: 1.8rem;
-        }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid var(--border-gray);
-            padding-bottom: 0.8rem;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-        }
-
-        .panel-header h2 {
-            color: var(--gold);
-            font-size: 1.35rem;
-        }
-
-        /* === Daily Tasks === */
-        .task-input-group {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1.2rem;
-        }
-
-        .task-input-group input {
-            flex: 1;
-            min-width: 0;
-            padding: 0.75rem 1rem;
-            background-color: var(--bg-black);
-            border: 1px solid var(--border-gray);
-            border-radius: 4px;
-            color: var(--text-light);
-            font-size: 0.95rem;
-        }
-
-        .task-input-group input:focus {
-            outline: none;
-            border-color: var(--gold);
-        }
-
-        .task-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-        }
-
-        .task-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.5rem;
-            background-color: var(--bg-black);
-            border: 1px solid var(--border-gray);
-            padding: 0.75rem 1rem;
-            border-radius: 4px;
-            transition: 0.2s ease;
-        }
-
-        .task-item.completed span {
-            text-decoration: line-through;
-            color: var(--text-muted);
-        }
-
-        .task-left {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            cursor: pointer;
-            flex: 1;
-            min-width: 0;
-            word-break: break-word;
-        }
-
-        .task-left input[type="checkbox"] {
-            accent-color: var(--gold);
-            width: 17px;
-            height: 17px;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-
-        .delete-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 1.15rem;
-            padding: 0 0.4rem;
-            flex-shrink: 0;
-        }
-
-        .delete-btn:hover {
-            color: #e74c3c;
-        }
-
-        .task-actions {
-            margin-top: 1.2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .reset-checks-btn {
-            background: none;
-            border: 1px solid var(--border-gray);
-            color: var(--text-muted);
-            padding: 0.4rem 0.8rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: 0.2s ease;
-        }
-
-        .reset-checks-btn:hover {
-            border-color: var(--gold);
-            color: var(--gold);
-        }
-
-        /* === Gym Attendance Calendar (2026 - 2030, Slightly Compact) === */
-        .calendar-panel {
-            max-width: 520px;
-            width: 100%;
-            justify-self: center;
-        }
-
-        .calendar-controls {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-
-        select {
-            background-color: var(--bg-black);
-            color: var(--text-light);
-            border: 1px solid var(--border-gray);
-            padding: 0.45rem 0.7rem;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
-
-        select:focus {
-            outline: none;
-            border-color: var(--gold);
-        }
-
-        .stats-bar {
-            display: flex;
-            gap: 1rem;
-            background-color: var(--bg-black);
-            padding: 0.65rem 0.9rem;
-            border-radius: 6px;
-            border: 1px solid var(--border-gray);
-            margin-bottom: 0.9rem;
-            font-size: 0.82rem;
-            flex-wrap: wrap;
-        }
-
-        .stats-bar span strong {
-            color: var(--gold);
-            font-size: 0.98rem;
-        }
-
-        .weekdays {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            text-align: center;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--gold);
-            margin-bottom: 0.4rem;
-        }
-
-        .days-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 0.3rem;
-        }
-
-        .day-cell {
-            height: 38px;
-            background-color: var(--bg-black);
-            border: 1px solid var(--border-gray);
-            border-radius: 4px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 0.82rem;
-            user-select: none;
-            transition: 0.2s ease;
-            position: relative;
-        }
-
-        .day-cell:hover:not(.empty) {
-            border-color: var(--gold);
-        }
-
-        .day-cell.empty {
-            background: transparent;
-            border: none;
-            cursor: default;
-        }
-
-        .day-cell.attended {
-            background-color: var(--gold);
-            color: var(--bg-black);
-            font-weight: 700;
-            border-color: var(--gold);
-        }
-
-        .day-cell.today {
-            box-shadow: inset 0 0 0 2px var(--gold);
-        }
-
-        .day-cell.attended.today {
-            box-shadow: inset 0 0 0 2px var(--bg-black);
-        }
-
-        .legend {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 1rem;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            flex-wrap: wrap;
-            gap: 0.65rem;
-        }
-
-        .legend-items {
-            display: flex;
-            gap: 0.9rem;
-            align-items: center;
-        }
-
-        .legend-box {
-            display: inline-block;
-            width: 11px;
-            height: 11px;
-            border-radius: 2px;
-            margin-right: 4px;
-            vertical-align: middle;
-        }
-
-        /* === Max Lift & Max Reps Tracker === */
-        .pr-panel {
-            margin-top: 2rem;
-        }
-
-        .count-pill {
-            background-color: var(--bg-black);
-            border: 1px solid var(--gold);
-            color: var(--gold);
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 0.25rem 0.7rem;
-            border-radius: 999px;
-        }
-
-        .pr-form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .pr-inputs {
-            display: grid;
-            grid-template-columns: 1.6fr 1fr 1fr;
-            gap: 0.9rem;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.35rem;
-        }
-
-        .form-group label {
-            font-size: 0.84rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 0.7rem 0.85rem;
-            background-color: var(--bg-black);
-            border: 1px solid var(--border-gray);
-            border-radius: 4px;
-            color: var(--text-light);
-            font-size: 0.92rem;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: var(--gold);
-        }
-
-        .pr-submit {
-            align-self: flex-start;
-        }
-
-        .trophy-banner {
-            margin-top: 1.2rem;
-            padding: 1rem 1.15rem;
-            background: linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(13, 13, 13, 0.95));
-            border: 1px solid var(--gold);
-            border-radius: 6px;
-        }
-
-        .trophy-tag {
-            display: inline-block;
-            background-color: var(--gold);
-            color: var(--bg-black);
-            font-size: 0.68rem;
-            font-weight: 800;
-            letter-spacing: 1.4px;
-            padding: 0.18rem 0.55rem;
-            border-radius: 3px;
-            margin-bottom: 0.4rem;
-        }
-
-        .trophy-banner h3 {
-            color: var(--gold);
-            font-size: 1.08rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .trophy-banner p {
-            font-size: 0.88rem;
-            color: var(--text-light);
-        }
-
-        .pr-grid {
-            margin-top: 1.4rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 1rem;
-        }
-
-        .pr-card {
-            background-color: var(--bg-black);
-            border: 1px solid var(--border-gray);
-            border-top: 2px solid var(--gold);
-            border-radius: 6px;
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .pr-card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 0.5rem;
-        }
-
-        .pr-card-top h3 {
-            color: var(--gold);
-            font-size: 1.02rem;
-        }
-
-        .pr-level {
-            display: block;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 0.15rem;
-        }
-
-        .pr-stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.55rem;
-        }
-
-        .pr-stat-box {
-            background-color: var(--bg-dark-gray);
-            border: 1px solid var(--border-gray);
-            border-radius: 4px;
-            padding: 0.55rem 0.65rem;
-            text-align: center;
-        }
-
-        .pr-stat-box small {
-            display: block;
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            letter-spacing: 0.5px;
-        }
-
-        .pr-stat-box strong {
-            color: var(--text-light);
-            font-size: 1rem;
-        }
-
-        .pr-meta {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-        }
-
-        .pr-empty {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 1.5rem 1rem;
-            border: 1px dashed var(--border-gray);
-            border-radius: 6px;
-            color: var(--text-muted);
-        }
-
-        .pr-empty p {
-            color: var(--text-light);
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-        }
-
-        @media (max-width: 860px) {
-            .tracker-grid {
-                grid-template-columns: 1fr;
-                gap: 1.25rem;
-            }
-
-            .calendar-panel {
-                max-width: 100%;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .panel {
-                padding: 1.1rem;
-            }
-
-            .day-cell {
-                height: 33px;
-                font-size: 0.75rem;
-            }
-
-            .pr-panel {
-                margin-top: 1.25rem;
-            }
-
-            .pr-inputs {
-                grid-template-columns: 1fr;
-                gap: 0.65rem;
-            }
-
-            .pr-submit {
-                width: 100%;
-            }
-
-            .pr-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -507,125 +30,196 @@
     </header>
 
     <main class="container">
-        <h1 class="section-title">Daily Discipline &amp; Gym Log</h1>
+        <h1 class="section-title" data-typing="Daily Discipline &amp; Gym Log" data-typing-speed="30"></h1>
 
         <div class="tracker-grid">
-            <!-- LEFT: Everyday Task Tracker -->
-            <section class="panel">
-                <div class="panel-header">
-                    <h2>Everyday Tasks</h2>
-                    <span id="todayDateLabel" style="font-size: 0.85rem; color: var(--text-muted);"></span>
+            <!-- LEFT / MAIN COLUMN: Attendance Analytics -> Landscape Mini Calendar -> Everyday Tasks -->
+            <div class="left-stack">
+                <!-- 1. Attendance Analytics HUD Panel -->
+                <section class="panel analytics-panel anim-pop">
+                    <div class="panel-header compact-header">
+                        <h2>Attendance Analytics</h2>
+                        <span id="analyticsRangeLabel" class="mini-tag">2026–2030</span>
+                    </div>
+
+                    <div class="hud-analytics-layout">
+                        <!-- Left: Monthly Attendance Bars + Trend Line -->
+                        <div class="hud-chart-box">
+                            <div class="hud-legend">
+                                <span><i class="hud-dot hud-dot-gold"></i>Gym Days</span>
+                                <span><i class="hud-dot hud-dot-amber"></i>Trend</span>
+                                <span id="hudYearTotalBadge" class="hud-pill">0d in 2026</span>
+                            </div>
+                            <canvas id="attendanceTrendCanvas" width="380" height="125"></canvas>
+                        </div>
+
+                        <!-- Right: Ring Gauge + Progress Bars + Quick Metrics -->
+                        <div class="hud-side-box">
+                            <div class="hud-ring-row">
+                                <canvas id="attendanceRingCanvas" width="68" height="68"></canvas>
+                                <div class="hud-ring-meta">
+                                    <small>MONTH RATE</small>
+                                    <strong id="monthRateVal">0%</strong>
+                                    <span id="currentStreakVal">0d streak</span>
+                                </div>
+                            </div>
+
+                            <div class="hud-bars">
+                                <div class="hud-bar-item">
+                                    <div class="hud-bar-label">
+                                        <span>Month Goal (20d)</span>
+                                        <span id="monthGoalPct">0%</span>
+                                    </div>
+                                    <div class="hud-bar-track">
+                                        <div id="monthGoalFill" class="hud-bar-fill fill-gold" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="hud-bar-item">
+                                    <div class="hud-bar-label">
+                                        <span>Year Goal (150d)</span>
+                                        <span id="yearGoalPct">0%</span>
+                                    </div>
+                                    <div class="hud-bar-track">
+                                        <div id="yearGoalFill" class="hud-bar-fill fill-amber" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="hud-foot-stats">
+                                <span>Best: <strong id="bestMonthVal">—</strong></span>
+                                <span>All: <strong id="yearVsAllVal">0 / 0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Compact Landscape Gym Attendance Calendar -->
+                <section class="panel calendar-panel anim-pop">
+                    <div class="panel-header compact-header">
+                        <h2>Gym Calendar</h2>
+                        <div class="calendar-controls">
+                            <select id="monthSelect"></select>
+                            <select id="yearSelect">
+                                <option value="2026">2026</option>
+                                <option value="2027">2027</option>
+                                <option value="2028">2028</option>
+                                <option value="2029">2029</option>
+                                <option value="2030">2030</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="landscape-cal-body">
+                        <div class="cal-matrix">
+                            <div class="weekdays">
+                                <div>S</div>
+                                <div>M</div>
+                                <div>T</div>
+                                <div>W</div>
+                                <div>T</div>
+                                <div>F</div>
+                                <div>S</div>
+                            </div>
+                            <div id="daysGrid" class="days-grid"></div>
+                        </div>
+
+                        <aside class="cal-side-meta">
+                            <div class="mini-stat">
+                                <span>Month</span>
+                                <strong id="monthCount">0</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span><span id="selectedYearLabel">2026</span></span>
+                                <strong id="yearCount">0</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Total</span>
+                                <strong id="totalCount">0</strong>
+                            </div>
+
+                            <div class="cal-mini-actions">
+                                <button type="button" id="exportBtn" class="reset-checks-btn">Backup</button>
+                                <button type="button" id="importBtn" class="reset-checks-btn">Restore</button>
+                                <input type="file" id="importFile" accept=".json" style="display:none;">
+                            </div>
+
+                            <div class="legend-mini">
+                                <span><i class="legend-box" style="background: var(--gold);"></i>Gym</span>
+                                <span><i class="legend-box" style="border: 1.5px solid var(--gold);"></i>Today</span>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- 3. Everyday Tasks (Below Calendar & Analytics) -->
+                <section class="panel tasks-panel anim-pop">
+                    <div class="panel-header compact-header">
+                        <h2>Everyday Tasks</h2>
+                        <span id="todayDateLabel" class="mini-date"></span>
+                    </div>
+
+                    <form id="taskForm" class="task-input-group">
+                        <input type="text" id="taskInput" placeholder="Add a daily task..." required>
+                        <button type="submit" class="btn btn-primary task-add-btn">Add</button>
+                    </form>
+
+                    <ul id="taskList" class="task-list"></ul>
+
+                    <div class="task-actions">
+                        <span id="taskCounter">0 / 0 Done</span>
+                        <button type="button" id="uncheckAllBtn" class="reset-checks-btn">New Day</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT / SIDE COLUMN: Smaller Max Lift & Max Reps Recorder -->
+            <section class="panel pr-panel anim-pop">
+                <div class="panel-header compact-header">
+                    <h2>Max Lift &amp; Reps</h2>
+                    <span id="prCountBadge" class="count-pill">0</span>
                 </div>
 
-                <form id="taskForm" class="task-input-group">
-                    <input type="text" id="taskInput" placeholder="Add a daily task..." required>
-                    <button type="submit" class="btn btn-primary" style="padding: 0.7rem 1.2rem;">Add</button>
+                <form id="prForm" class="pr-form">
+                    <div class="pr-inputs">
+                        <div class="form-group">
+                            <label for="exerciseName">Exercise</label>
+                            <input type="text" id="exerciseName" list="commonExercises" placeholder="Bench Press" required>
+                            <datalist id="commonExercises">
+                                <option value="Bench Press">
+                                <option value="Squat">
+                                <option value="Deadlift">
+                                <option value="Overhead Press">
+                                <option value="Barbell Row">
+                                <option value="Lat Pulldown">
+                                <option value="Bicep Curl">
+                                <option value="Tricep Pushdown">
+                            </datalist>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="liftWeight">Kg</label>
+                            <input type="number" id="liftWeight" step="0.5" min="0" placeholder="60" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="liftReps">Reps</label>
+                            <input type="number" id="liftReps" min="1" placeholder="8" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary pr-submit">Log Lift</button>
                 </form>
 
-                <ul id="taskList" class="task-list"></ul>
-
-                <div class="task-actions">
-                    <span id="taskCounter">0 / 0 Done</span>
-                    <button type="button" id="uncheckAllBtn" class="reset-checks-btn">New Day (Uncheck All)</button>
-                </div>
-            </section>
-
-            <!-- RIGHT: Gym Attendance (Jan 1, 2026 - Dec 31, 2030) -->
-            <section class="panel calendar-panel">
-                <div class="panel-header">
-                    <h2>Gym Attendance</h2>
-                    <div class="calendar-controls">
-                        <select id="monthSelect"></select>
-                        <select id="yearSelect">
-                            <option value="2026">2026</option>
-                            <option value="2027">2027</option>
-                            <option value="2028">2028</option>
-                            <option value="2029">2029</option>
-                            <option value="2030">2030</option>
-                        </select>
-                    </div>
+                <div id="prTrophyBanner" class="trophy-banner" style="display: none;">
+                    <span class="trophy-tag">PR UNLOCKED</span>
+                    <h3 id="trophyHeading">New Personal Record!</h3>
+                    <p id="trophyDetail"></p>
                 </div>
 
-                <div class="stats-bar">
-                    <span>This Month: <strong id="monthCount">0</strong> days</span>
-                    <span>Year (<span id="selectedYearLabel">2026</span>): <strong id="yearCount">0</strong> days</span>
-                    <span>Total (2026-2030): <strong id="totalCount">0</strong> days</span>
-                </div>
-
-                <div class="weekdays">
-                    <div>Sun</div>
-                    <div>Mon</div>
-                    <div>Tue</div>
-                    <div>Wed</div>
-                    <div>Thu</div>
-                    <div>Fri</div>
-                    <div>Sat</div>
-                </div>
-
-                <div id="daysGrid" class="days-grid"></div>
-
-                <div class="legend">
-                    <div class="legend-items">
-                        <span><i class="legend-box" style="background: var(--gold);"></i>Attended</span>
-                        <span><i class="legend-box" style="border: 2px solid var(--gold);"></i>Today</span>
-                    </div>
-                    <div>
-                        <button type="button" id="exportBtn" class="reset-checks-btn">Backup Data</button>
-                        <button type="button" id="importBtn" class="reset-checks-btn">Restore</button>
-                        <input type="file" id="importFile" accept=".json" style="display:none;">
-                    </div>
-                </div>
+                <div id="prGrid" class="pr-grid"></div>
             </section>
         </div>
-
-        <!-- Max Lift & Max Reps Tracker -->
-        <section class="panel pr-panel">
-            <div class="panel-header">
-                <h2>Max Lift &amp; Max Reps</h2>
-                <span id="prCountBadge" class="count-pill">0 Exercises</span>
-            </div>
-
-            <form id="prForm" class="pr-form">
-                <div class="pr-inputs">
-                    <div class="form-group">
-                        <label for="exerciseName">Exercise</label>
-                        <input type="text" id="exerciseName" list="commonExercises" placeholder="e.g., Bench Press" required>
-                        <datalist id="commonExercises">
-                            <option value="Bench Press">
-                            <option value="Squat">
-                            <option value="Deadlift">
-                            <option value="Overhead Press">
-                            <option value="Barbell Row">
-                            <option value="Lat Pulldown">
-                            <option value="Bicep Curl">
-                            <option value="Tricep Pushdown">
-                        </datalist>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="liftWeight">Weight (kg)</label>
-                        <input type="number" id="liftWeight" step="0.5" min="0" placeholder="e.g., 60" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="liftReps">Reps</label>
-                        <input type="number" id="liftReps" min="1" placeholder="e.g., 8" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary pr-submit">Log Lift &amp; Check PR</button>
-            </form>
-
-            <!-- Trophy / Level Unlocked Banner -->
-            <div id="prTrophyBanner" class="trophy-banner" style="display: none;">
-                <span class="trophy-tag">TROPHY UNLOCKED</span>
-                <h3 id="trophyHeading">New Personal Record!</h3>
-                <p id="trophyDetail"></p>
-            </div>
-
-            <!-- Exercise Records Grid -->
-            <div id="prGrid" class="pr-grid"></div>
-        </section>
     </main>
 
     <footer>
@@ -731,18 +325,207 @@
         const totalCountEl = document.getElementById("totalCount");
         const selectedYearLabel = document.getElementById("selectedYearLabel");
 
+        const currentStreakVal = document.getElementById("currentStreakVal");
+        const monthRateVal = document.getElementById("monthRateVal");
+        const bestMonthVal = document.getElementById("bestMonthVal");
+        const yearVsAllVal = document.getElementById("yearVsAllVal");
+
+        const trendCanvas = document.getElementById("attendanceTrendCanvas");
+        const ringCanvas = document.getElementById("attendanceRingCanvas");
+        const hudYearTotalBadge = document.getElementById("hudYearTotalBadge");
+        const monthGoalPct = document.getElementById("monthGoalPct");
+        const monthGoalFill = document.getElementById("monthGoalFill");
+        const yearGoalPct = document.getElementById("yearGoalPct");
+        const yearGoalFill = document.getElementById("yearGoalFill");
+
         let attendance = JSON.parse(localStorage.getItem(GYM_KEY)) || {};
 
         monthNames.forEach((name, idx) => {
             const opt = document.createElement("option");
             opt.value = idx;
-            opt.textContent = name;
+            opt.textContent = name.slice(0, 3);
             monthSelect.appendChild(opt);
         });
 
         const currentYear = Math.min(Math.max(now.getFullYear(), 2026), 2030);
         yearSelect.value = currentYear;
         monthSelect.value = now.getMonth();
+
+        function parseLocalDateKey(dateKey) {
+            const parts = dateKey.split("-").map(Number);
+            if (parts.length !== 3) return null;
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function computeCurrentStreak() {
+            let streak = 0;
+            const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const makeKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+            if (!attendance[makeKey(cursor)]) {
+                cursor.setDate(cursor.getDate() - 1);
+                if (!attendance[makeKey(cursor)]) {
+                    return 0;
+                }
+            }
+
+            while (attendance[makeKey(cursor)]) {
+                streak += 1;
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            return streak;
+        }
+
+        function drawTrendChart(year, activeMonth, monthCountsByYear) {
+            if (!trendCanvas) return;
+            const ctx = trendCanvas.getContext("2d");
+            const w = trendCanvas.width;
+            const h = trendCanvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 10;
+            const padR = 10;
+            const padT = 10;
+            const padB = 18;
+            const chartW = w - padL - padR;
+            const chartH = h - padT - padB;
+
+            const counts = Array.from({ length: 12 }, (_, m) => monthCountsByYear[m] || 0);
+            const maxVal = Math.max(8, ...counts);
+
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+            ctx.lineWidth = 1;
+            for (let g = 0; g <= 3; g++) {
+                const y = padT + (chartH / 3) * g;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(w - padR, y);
+                ctx.stroke();
+            }
+
+            const slotW = chartW / 12;
+            const barW = Math.max(8, slotW * 0.52);
+            const linePoints = [];
+
+            counts.forEach((val, idx) => {
+                const xCenter = padL + slotW * idx + slotW / 2;
+                const barH = (val / maxVal) * chartH;
+                const barY = padT + chartH - barH;
+                const isSelected = idx === activeMonth;
+
+                ctx.fillStyle = isSelected
+                    ? "rgba(255, 224, 102, 0.92)"
+                    : "rgba(212, 175, 55, 0.42)";
+                ctx.fillRect(xCenter - barW / 2, barY, barW, barH);
+
+                if (isSelected) {
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(xCenter - barW / 2, barY, barW, barH);
+                }
+
+                linePoints.push({ x: xCenter, y: barY });
+
+                ctx.fillStyle = isSelected ? "#ffe066" : "#9c9ca8";
+                ctx.font = "600 8px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(monthNames[idx].slice(0, 3), xCenter, h - 4);
+            });
+
+            ctx.strokeStyle = "#ff922b";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            linePoints.forEach((pt, idx) => {
+                if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.stroke();
+
+            linePoints.forEach((pt, idx) => {
+                ctx.fillStyle = idx === activeMonth ? "#ffffff" : "#ffa94d";
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, idx === activeMonth ? 3 : 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawRingGauge(percent) {
+            if (!ringCanvas) return;
+            const ctx = ringCanvas.getContext("2d");
+            const size = ringCanvas.width;
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size * 0.36;
+            const clamped = Math.max(0, Math.min(100, percent));
+
+            ctx.clearRect(0, 0, size, size);
+
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const startAngle = -Math.PI / 2;
+            const endAngle = startAngle + (Math.PI * 2 * (clamped / 100));
+            ctx.strokeStyle = "#ffd43b";
+            ctx.lineWidth = 6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, startAngle, endAngle);
+            ctx.stroke();
+        }
+
+        function updateAnalytics(year, month) {
+            const allDates = Object.keys(attendance).filter((k) => attendance[k] && parseLocalDateKey(k));
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+            const yearPrefix = `${year}-`;
+
+            const monthTotal = allDates.filter((d) => d.startsWith(monthPrefix)).length;
+            const yearTotal = allDates.filter((d) => d.startsWith(yearPrefix)).length;
+            const daysInViewedMonth = new Date(year, month + 1, 0).getDate();
+            const rate = daysInViewedMonth > 0 ? Math.round((monthTotal / daysInViewedMonth) * 100) : 0;
+
+            const monthCountsByYear = {};
+            const monthCountsAll = {};
+
+            allDates.forEach((key) => {
+                const ym = key.slice(0, 7);
+                monthCountsAll[ym] = (monthCountsAll[ym] || 0) + 1;
+                if (key.startsWith(yearPrefix)) {
+                    const mIdx = parseInt(key.slice(5, 7), 10) - 1;
+                    monthCountsByYear[mIdx] = (monthCountsByYear[mIdx] || 0) + 1;
+                }
+            });
+
+            let bestLabel = "—";
+            let bestCount = 0;
+            Object.entries(monthCountsAll).forEach(([ym, cnt]) => {
+                if (cnt > bestCount) {
+                    bestCount = cnt;
+                    const [yStr, mStr] = ym.split("-");
+                    const mIdx = parseInt(mStr, 10) - 1;
+                    bestLabel = `${monthNames[mIdx].slice(0, 3)} ${yStr} (${cnt})`;
+                }
+            });
+
+            const mGoal = Math.min(100, Math.round((monthTotal / 20) * 100));
+            const yGoal = Math.min(100, Math.round((yearTotal / 150) * 100));
+
+            if (currentStreakVal) currentStreakVal.textContent = `${computeCurrentStreak()}d streak`;
+            if (monthRateVal) monthRateVal.textContent = `${rate}%`;
+            if (bestMonthVal) bestMonthVal.textContent = bestLabel;
+            if (yearVsAllVal) yearVsAllVal.textContent = `${yearTotal} / ${allDates.length}`;
+            if (hudYearTotalBadge) hudYearTotalBadge.textContent = `${yearTotal}d in ${year}`;
+
+            if (monthGoalPct) monthGoalPct.textContent = `${mGoal}%`;
+            if (monthGoalFill) monthGoalFill.style.width = `${mGoal}%`;
+            if (yearGoalPct) yearGoalPct.textContent = `${yGoal}%`;
+            if (yearGoalFill) yearGoalFill.style.width = `${yGoal}%`;
+
+            drawTrendChart(year, month, monthCountsByYear);
+            drawRingGauge(rate);
+        }
 
         function renderCalendar() {
             const year = parseInt(yearSelect.value, 10);
@@ -790,7 +573,7 @@
         }
 
         function updateStats(year, month) {
-            const allDates = Object.keys(attendance);
+            const allDates = Object.keys(attendance).filter((k) => attendance[k]);
             const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
             const yearPrefix = `${year}-`;
 
@@ -800,6 +583,8 @@
             monthCountEl.textContent = monthTotal;
             yearCountEl.textContent = yearTotal;
             totalCountEl.textContent = allDates.length;
+
+            updateAnalytics(year, month);
         }
 
         monthSelect.addEventListener("change", renderCalendar);
@@ -887,13 +672,13 @@
 
         function renderLiftRecords() {
             const entries = Object.values(liftRecords);
-            prCountBadge.textContent = `${entries.length} ${entries.length === 1 ? "Exercise" : "Exercises"}`;
+            prCountBadge.textContent = `${entries.length}`;
 
             if (entries.length === 0) {
                 prGrid.innerHTML = `
                     <div class="pr-empty">
-                        <p>No exercise records logged yet.</p>
-                        <span>Enter an exercise like Bench Press, weight (kg), and reps above to start earning trophies.</span>
+                        <p>No lifts logged yet.</p>
+                        <span>Add an exercise, weight (kg), and reps above.</span>
                     </div>
                 `;
                 return;
@@ -910,15 +695,15 @@
                     </div>
                     <div class="pr-stats">
                         <div class="pr-stat-box">
-                            <small>MAX WEIGHT</small>
+                            <small>MAX KG</small>
                             <strong>${rec.maxKg} kg</strong>
                         </div>
                         <div class="pr-stat-box">
                             <small>MAX REPS</small>
-                            <strong>${rec.maxReps} reps</strong>
+                            <strong>${rec.maxReps}</strong>
                         </div>
                     </div>
-                    <p class="pr-meta">Best lift: ${rec.bestSetKg} kg &times; ${rec.bestSetReps} reps &bull; ${escapeHTML(rec.updatedAt)}</p>
+                    <p class="pr-meta">Best: ${rec.bestSetKg} kg &times; ${rec.bestSetReps} &bull; ${escapeHTML(rec.updatedAt)}</p>
                 </article>
             `).join("");
         }
@@ -949,102 +734,212 @@
 
             const newMaxKg = prev ? Math.max(prev.maxKg, kg) : kg;
             const newMaxReps = prev ? Math.max(prev.maxReps, reps) : reps;
-            const newLevel = getLiftLevel(newMaxKg);
-            const leveledUp = prevLevel && newLevel !== prevLevel;
 
-            const prevVolume = prev ? prev.bestSetKg * prev.bestSetReps : -1;
+            let bestSetKg = prev ? prev.bestSetKg : kg;
+            let bestSetReps = prev ? prev.bestSetReps : reps;
+            const prevBestVolume = prev ? (prev.bestSetKg * prev.bestSetReps) : 0;
             const currentVolume = kg * reps;
-            const updateBestSet = !prev || currentVolume >= prevVolume;
+
+            if (!prev || kg > prev.bestSetKg || (kg === prev.bestSetKg && reps > prev.bestSetReps) || currentVolume > prevBestVolume) {
+                bestSetKg = kg;
+                bestSetReps = reps;
+            }
 
             liftRecords[key] = {
                 key: key,
                 exercise: cleanName,
                 maxKg: newMaxKg,
                 maxReps: newMaxReps,
-                bestSetKg: updateBestSet ? kg : prev.bestSetKg,
-                bestSetReps: updateBestSet ? reps : prev.bestSetReps,
-                updatedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                bestSetKg: bestSetKg,
+                bestSetReps: bestSetReps,
+                updatedAt: now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
             };
 
             saveLiftRecords();
             renderLiftRecords();
 
-            if (isFirstTime || beatMaxKg || beatMaxReps || leveledUp) {
-                let trophyTitle = "";
-                const reasons = [];
+            const newLevel = getLiftLevel(newMaxKg);
+            const levelUp = prevLevel && prevLevel !== newLevel;
 
-                if (isFirstTime) {
-                    trophyTitle = `Trophy: First ${cleanName} Record (${kg} kg × ${reps} reps)`;
-                    reasons.push(`Logged baseline max of ${kg} kg and ${reps} reps (${newLevel})`);
-                } else {
-                    if (beatMaxKg) reasons.push(`New Max Weight: ${kg} kg (prev ${prev.maxKg} kg)`);
-                    if (beatMaxReps) reasons.push(`New Max Reps: ${reps} reps (prev ${prev.maxReps} reps)`);
-                    if (leveledUp) reasons.push(`Rank Up: ${newLevel}`);
+            if (isFirstTime || beatMaxKg || beatMaxReps || levelUp) {
+                const heading = isFirstTime
+                    ? `${cleanName} Logged — ${newLevel}`
+                    : levelUp
+                        ? `${newLevel} Unlocked!`
+                        : `New PR on ${cleanName}!`;
 
-                    trophyTitle = leveledUp
-                        ? `${newLevel} — ${cleanName}`
-                        : `New PR Trophy: ${cleanName} (${newMaxKg} kg / ${newMaxReps} reps)`;
+                const detail = `${cleanName}: ${kg} kg × ${reps} reps (Max: ${newMaxKg} kg, Max Reps: ${newMaxReps}).`;
+                showTrophyAlert(heading, detail);
+
+                if (levelUp || beatMaxKg) {
+                    awardAchievementTrophy(heading, detail);
                 }
-
-                const trophyNotes = `${reasons.join(" • ")}. Added automatically to your Achievements.`;
-                awardAchievementTrophy(trophyTitle, trophyNotes);
-                showTrophyAlert(trophyTitle, trophyNotes);
-            } else {
-                trophyBanner.style.display = "none";
             }
 
-            weightInput.value = "";
-            repsInput.value = "";
-            weightInput.focus();
+            prForm.reset();
+            exerciseInput.focus();
         });
 
         // ==========================================
-        // 4. BACKUP & RESTORE JSON FILE
+        // 4. BACKUP & RESTORE + INITIAL RENDER
         // ==========================================
-        document.getElementById("exportBtn").addEventListener("click", () => {
-            const backup = { tasks, attendance, maxLifts: liftRecords };
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `ravenforge-backup-${todayStr}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        });
-
+        const exportBtn = document.getElementById("exportBtn");
+        const importBtn = document.getElementById("importBtn");
         const importFile = document.getElementById("importFile");
-        document.getElementById("importBtn").addEventListener("click", () => importFile.click());
 
-        importFile.addEventListener("change", (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                try {
-                    const data = JSON.parse(event.target.result);
-                    if (data.tasks) tasks = data.tasks;
-                    if (data.attendance) attendance = data.attendance;
-                    if (data.maxLifts && typeof data.maxLifts === "object") liftRecords = data.maxLifts;
+        if (exportBtn) {
+            exportBtn.addEventListener("click", () => {
+                const backupPayload = {
+                    exportedAt: new Date().toISOString(),
+                    tasks: JSON.parse(localStorage.getItem(TASKS_KEY) || "[]"),
+                    gymAttendance: JSON.parse(localStorage.getItem(GYM_KEY) || "{}"),
+                    maxLifts: JSON.parse(localStorage.getItem(PR_STORAGE_KEY) || "{}"),
+                    achievements: JSON.parse(localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY) || "[]")
+                };
 
-                    localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
-                    localStorage.setItem(GYM_KEY, JSON.stringify(attendance));
-                    saveLiftRecords();
+                const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `ravenforge-backup-${todayStr}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+            });
+        }
 
-                    saveAndRenderTasks();
-                    renderCalendar();
-                    renderLiftRecords();
-                    alert("Backup restored successfully!");
-                } catch {
-                    alert("Invalid backup file.");
-                }
-            };
-            reader.readAsText(file);
-            importFile.value = "";
-        });
+        if (importBtn && importFile) {
+            importBtn.addEventListener("click", () => importFile.click());
+
+            importFile.addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const data = JSON.parse(reader.result);
+                        if (Array.isArray(data.tasks)) {
+                            tasks = data.tasks;
+                            localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+                        }
+                        if (data.gymAttendance && typeof data.gymAttendance === "object") {
+                            attendance = data.gymAttendance;
+                            localStorage.setItem(GYM_KEY, JSON.stringify(attendance));
+                        }
+                        if (data.maxLifts && typeof data.maxLifts === "object") {
+                            liftRecords = data.maxLifts;
+                            saveLiftRecords();
+                        }
+                        if (Array.isArray(data.achievements)) {
+                            localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(data.achievements));
+                        }
+
+                        saveAndRenderTasks();
+                        renderCalendar();
+                        renderLiftRecords();
+                    } catch (err) {
+                        alert("Invalid backup JSON file.");
+                    } finally {
+                        importFile.value = "";
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
 
         saveAndRenderTasks();
         renderCalendar();
         renderLiftRecords();
+    </script>
+
+    <script>
+    (function () {
+        document.body.classList.add("rf-page-ready");
+
+        document.querySelectorAll('a[href]').forEach((link) => {
+            const href = link.getAttribute("href");
+            if (
+                !href ||
+                href.startsWith("#") ||
+                href.startsWith("http") ||
+                href.startsWith("mailto:") ||
+                link.target === "_blank"
+            ) {
+                return;
+            }
+
+            link.addEventListener("click", (e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                document.body.classList.add("rf-page-leaving");
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 180);
+            });
+        });
+
+        const popItems = document.querySelectorAll(".anim-pop");
+        if ("IntersectionObserver" in window && popItems.length > 0) {
+            const popObserver = new IntersectionObserver(
+                (entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.1 }
+            );
+
+            popItems.forEach((el, idx) => {
+                el.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
+                popObserver.observe(el);
+            });
+        } else {
+            popItems.forEach((el) => el.classList.add("is-visible"));
+        }
+
+        function runTyping(el) {
+            if (el.dataset.typingStarted === "true") return;
+            el.dataset.typingStarted = "true";
+
+            const fullText = el.getAttribute("data-typing") || el.textContent.trim();
+            const speed = parseInt(el.getAttribute("data-typing-speed") || "30", 10);
+            el.textContent = "";
+
+            let i = 0;
+            function step() {
+                if (i < fullText.length) {
+                    el.textContent += fullText.charAt(i);
+                    i += 1;
+                    setTimeout(step, speed);
+                } else {
+                    el.classList.add("typing-done");
+                }
+            }
+            step();
+        }
+
+        const typingEls = document.querySelectorAll("[data-typing]");
+        if ("IntersectionObserver" in window && typingEls.length > 0) {
+            const typeObserver = new IntersectionObserver(
+                (entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            runTyping(entry.target);
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.2 }
+            );
+
+            typingEls.forEach((el) => typeObserver.observe(el));
+        } else {
+            typingEls.forEach(runTyping);
+        }
+    })();
     </script>
 </body>
 </html>
